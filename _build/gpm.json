@@ -74,6 +74,8 @@
   "build" : {
     "changelog": "core/components/googlelogin/docs/changelog.txt",
     "readme": "core/components/googlelogin/docs/readme.txt",
-    "license": "core/components/googlelogin/docs/license.txt"
+    "license": "core/components/googlelogin/docs/license.txt",
+    "setupOptions": "setup.options.php",
+    "scriptsAfter": ["setupoptions.resolver.php"]
   }
 }

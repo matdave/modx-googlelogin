@@ -30,7 +30,7 @@ class Callback
     public function handleCallback(): void
     {
         if (empty($this->glog->client)) {
-            $this->sendManager();
+            $this->sendManager(false, ['glog'=>'client_fail']);
             return;
         }
         if (isset($_GET['code'])) {
@@ -39,6 +39,8 @@ class Callback
                 $this->token = $_SESSION['glog_token'] = $this->glog->client->getAccessToken();
                 $this->loginUser();
             }
+            $this->modx->log(modX::LOG_LEVEL_WARN, 'Token error: ' . print_r($token, true));
+            $this->sendManager(false, ['oauth' => 'token_error']);
         }
         if (!empty($this->token)) {
             $this->glog->client->setAccessToken($this->token);
@@ -47,12 +49,12 @@ class Callback
                 if (!isset($token['error'])) {
                     $this->token = $_SESSION['glog_token'] = $this->glog->client->getAccessToken();
                     $this->loginUser();
-                    $this->sendManager();
+                    $this->sendManager(false, ['oauth' => 'login_fail']);
                 }
             }
             $this->loginUser();
         }
-        $this->sendManager();
+        $this->sendManager(false, ['oauth' => 'token_fail']);
     }
 
     private function sendManager($success = false, $params = []): void
@@ -71,11 +73,11 @@ class Callback
             $user = $oath->userinfo->get();
         } catch (\Exception $e) {
             $this->modx->log(modX::LOG_LEVEL_INFO, 'GoogleLogin: ' . $e->getMessage());
-            $this->sendManager();
+            $this->sendManager(false, ['oauth' => 'exception']);
             return;
         }
         if (empty($user)) {
-            $this->sendManager();
+            $this->sendManager(false, ['oauth' => 'user_fail']);
             return;
         }
         // search for user setting
@@ -101,12 +103,16 @@ class Callback
         if ($this->modx->getOption('googlelogin.allow_signup', null, false)) {
             $this->signupUser($user);
         }
-        $this->sendManager();
+        $this->sendManager(false, ['oauth' => 'signup_fail']);
     }
 
     private function loginUserWithID($id)
     {
-        $user = $this->modx->getObject(modUser::class, $id);
+        $user = $this->modx->getObjectGraph(
+            modUser::class,
+            '{"Profile":{},"UserSettings":{}}',
+            ['modUser.id' => $id]
+        );
         if (!empty($user)) {
             $this->loadUser($user);
         }
@@ -118,7 +124,7 @@ class Callback
         'MODX\\Revolution\\modAccessContext,MODX\\Revolution\\modAccessResourceGroup,MODX\\Revolution\\modAccessCategory,MODX\\Revolution\\Sources\\modAccessMediaSource,MODX\\Revolution\\modAccessNamespace'));
         array_walk($targets, 'trim');
         if ($user->get('active') === 0 || $user->get('blocked') === 1) {
-            $this->sendManager();
+            $this->sendManager(false, ['oauth' => 'user_status_fail']);
             return;
         }
         $this->modx->user = $user;
@@ -133,7 +139,7 @@ class Callback
         $domains = explode(',', $domains);
         array_walk($domains, 'trim');
         if (!empty($domains) && !in_array($user->hd, $domains)) {
-            $this->sendManager();
+            $this->sendManager(false, ['oauth' => 'domain_fail']);
             return;
         }
         $active = (int) $this->modx->getOption('googlelogin.allow_signup_active', null, 0);

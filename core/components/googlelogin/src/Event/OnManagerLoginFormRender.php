@@ -8,9 +8,18 @@ class OnManagerLoginFormRender extends Event
 {
     public function run()
     {
+        $warning = '';
+        if ($this->glog->isSessionCookieStrict()) {
+            $warning = $this->modx->lexicon('googlelogin.samesite_login_warning');
+        }
+
         $this->glog->loadClient();
         if (empty($this->glog->client)) {
-            $this->modx->log(modX::LOG_LEVEL_ERROR, 'GoogleLogin client not loaded');
+            if ($warning !== '') {
+                $this->modx->event->output($warning);
+            } else {
+                $this->modx->log(modX::LOG_LEVEL_ERROR, 'GoogleLogin client not loaded');
+            }
             return;
         }
         $this->modx->controller->addLexiconTopic('googlelogin:default');
@@ -36,6 +45,6 @@ HTML;
             $this->modx->log(modX::LOG_LEVEL_ERROR, 'GoogleLogin: Login URL not created');
             return;
         }
-        $this->modx->event->output("$js$css $message <a href=$loginURL class=\"c-button google\" >".$this->modx->lexicon('googlelogin.login_with_google')."</a> $scripts");
+        $this->modx->event->output("$warning$js$css $message <a href=$loginURL class=\"c-button google\" >".$this->modx->lexicon('googlelogin.login_with_google')."</a> $scripts");
     }
 }

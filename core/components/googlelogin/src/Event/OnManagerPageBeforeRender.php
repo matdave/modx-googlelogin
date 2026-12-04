@@ -2,6 +2,7 @@
 
 namespace MODX\GoogleLogin\Event;
 
+use MODX\Revolution\modSystemSetting;
 use MODX\Revolution\modUser;
 use MODX\Revolution\modUserSetting;
 use MODX\Revolution\modX;
@@ -18,6 +19,9 @@ class OnManagerPageBeforeRender extends Event
         if (!$user || $user->id === 0) {
             return false;
         }
+
+        $this->checkSessionCookieSamesite($action);
+
         $userSettings = $user->getSettings();
         $glogId = $userSettings['glog_id'] ?? null;
         $this->modx->controller->addJavascript($this->glog->getOption('jsUrl') . 'googlelogin.js');
@@ -60,5 +64,49 @@ class OnManagerPageBeforeRender extends Event
             </script>');
             $this->modx->controller->addLastJavascript($this->glog->getOption('jsUrl') . 'profile.helper.js');
         }
+    }
+
+    /**
+     * Warn about session_cookie_samesite=Strict on every manager page and offer
+     * a one-click fix (same GET-param pattern as the glog=disconnect handler).
+     */
+    protected function checkSessionCookieSamesite(?string $action): void
+    {
+        if (!$this->glog->isSessionCookieStrict()) {
+            return;
+        }
+
+        $this->modx->controller->addLexiconTopic('googlelogin:default');
+
+        $pageUrl = $this->modx->getOption('manager_url') . '?a=' . ($action ?: 'welcome');
+
+        if (isset($_GET['glog_fix_samesite'])) {
+            if ($this->modx->hasPermission('settings')) {
+                $setting = $this->modx->getObject(modSystemSetting::class, ['key' => 'session_cookie_samesite']);
+                if ($setting) {
+                    $setting->set('value', 'Lax');
+                    $setting->save();
+                    $this->modx->reloadConfig();
+                }
+            }
+            $this->modx->sendRedirect($pageUrl);
+        }
+
+        $canFix = $this->modx->hasPermission('settings');
+        $lexiconKey = $canFix ? 'googlelogin.samesite_warning' : 'googlelogin.samesite_warning_nofix';
+        $warning = $this->modx->lexicon($lexiconKey, ['link' => $pageUrl . '&glog_fix_samesite=1']);
+
+        $html = <<<HTML
+<script type="text/javascript">
+Ext.onReady(function() {
+    var div = Ext.get('modx-panel-holder');
+    if (div) {
+        Ext.DomHelper.insertBefore(div, '<div class="container modx_error"><div class="error_container">{$warning}</div></div>');
+    }
+});
+</script>
+HTML;
+
+        $this->modx->controller->addHtml($html);
     }
 }

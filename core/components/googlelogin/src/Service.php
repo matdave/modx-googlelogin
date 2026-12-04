@@ -71,6 +71,17 @@ class Service
         return $option;
     }
 
+    /**
+     * Whether the session cookie SameSite attribute blocks the OAuth callback.
+     *
+     * SameSite=Strict keeps browsers from sending the session cookie on the
+     * cross-site redirect back from Google, so the state check fails.
+     */
+    public function isSessionCookieStrict(): bool
+    {
+        return strtolower((string) $this->modx->getOption('session_cookie_samesite', null, '')) === 'strict';
+    }
+
     public function loadClient()
     {
         $clientId = $this->getOption('client_id');

@@ -12,6 +12,10 @@ $_lang['googlelogin.disconnect_google'] = 'Disconnect Google Account';
 $_lang['googlelogin.disable_regular_login'] = 'Regular login is disabled';
 $_lang['googlelogin.disable_regular_login_warning'] = '<h2 class="warning">Warning</h2><p>Regular login is disabled. <a href="[[+link]]">Please connect your account on your profile page.</a></p>';
 
+$_lang['googlelogin.samesite_login_warning'] = '<p class="is-error">Google Login is not able to complete logins: the <strong>session_cookie_samesite</strong> system setting is set to <strong>Strict</strong>. An administrator must set it to <strong>Lax</strong> in System Settings.</p>';
+$_lang['googlelogin.samesite_warning'] = '<h2 class="warning">Warning</h2><p>The <strong>session_cookie_samesite</strong> system setting is set to <strong>Strict</strong>. Browsers will not send the session cookie on the cross-site redirect back from Google, so logging in with Google will fail. <a href="[[+link]]">Set session_cookie_samesite to Lax now</a>.</p>';
+$_lang['googlelogin.samesite_warning_nofix'] = '<h2 class="warning">Warning</h2><p>The <strong>session_cookie_samesite</strong> system setting is set to <strong>Strict</strong>. Browsers will not send the session cookie on the cross-site redirect back from Google, so logging in with Google will fail. An administrator with System Settings access must set it to <strong>Lax</strong>.</p>';
+
 $_lang['googlelogin.email.subject'] = 'New manager signed up with Google';
 $_lang['googlelogin.email.body'] = 'New manager signed up on [[+site_name]] with Google: [[+email]]';
 
