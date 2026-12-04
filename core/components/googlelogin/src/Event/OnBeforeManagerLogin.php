@@ -16,7 +16,7 @@ class OnBeforeManagerLogin extends Event
                 $this->modx->sendRedirect($loginURL);
             }
             $this->modx->event->output(
-                    $this->modx->lexicon('googlelogin.disable_regular_login')
+                $this->modx->lexicon('googlelogin.disable_regular_login')
             );
         }
     }

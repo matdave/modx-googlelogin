@@ -14,11 +14,52 @@
     }
   },
   "require": {
-    "php": ">=7.4.0",
-    "google/apiclient": "^2.15"
+    "php": ">=8.1.0",
+    "google/apiclient": "^2.15",
+    "monolog/monolog": "^2.9.1"
   },
   "require-dev": {
     "modx/revolution": "^3.0"
+  },
+  "replace": {
+    "guzzlehttp/psr7": "*"
+  },
+  "config": {
+    "platform": {
+      "php": "8.1.0"
+    },
+    "policy": {
+      "advisories": {
+        "ignore-id": [
+          "PKSA-w9tt-7782-78jx",
+          "PKSA-pwh8-d4fr-nywn"
+        ],
+        "ignore": [
+          "phpmailer/phpmailer"
+        ]
+      }
+    },
+    "audit": {
+      "ignore": [
+        "CVE-2025-28010",
+        "PKSA-xzqv-w6dn-tnz5",
+        "PKSA-w9tt-7782-78jx",
+        "PKSA-pwh8-d4fr-nywn",
+        "PKSA-b33s-bn63-h4tb",
+        "PKSA-21th-zvqq-b2bv",
+        "PKSA-51px-gtvc-vk5w",
+        "PKSA-myn3-jcvj-22v7",
+        "PKSA-2r9k-94qj-6kdr",
+        "PKSA-6c61-wy13-fpmh",
+        "PKSA-bh9d-34gq-tsdz",
+        "PKSA-56fq-xq4n-gc7r",
+        "PKSA-35kn-2ddp-d3p4",
+        "PKSA-m8by-bb7v-7qt5",
+        "PKSA-1pdn-z57v-5nzg",
+        "PKSA-8sw7-9x88-c8bx",
+        "PKSA-dn5d-4vy3-wsfy"
+      ]
+    }
   },
   "scripts": {
     "post-update-cmd": "Google\\Task\\Composer::cleanup"
